@@ -3,8 +3,9 @@ import path from "path";
 import { PDFDocument } from "pdf-lib";
 
 const folderPath = process.argv[2] || "./pdfs"; // отримує шлях із аргументів
+
 const outputFile = path.join(folderPath, "merged.pdf");
-console.log("argv", process.argv);
+
 async function mergePDFs() {
   const files = fs
     .readdirSync(folderPath)

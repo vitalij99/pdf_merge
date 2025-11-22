@@ -8,6 +8,6 @@ set PDF_DIR=%~dp0
 cd /d "%PDF_DIR%\.."
 
 :: Запускаємо merge-pdf.js з аргументом (папка pdfs)
-node merge-pdf.js "%PDF_DIR%"
+node merge-pdf.js %PDF_DIR%
 
 pause
