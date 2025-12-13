@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { PDFDocument } from "pdf-lib";
 
-const folderPath = process.argv[2] || "./pdfs";
+const folderPath = "./pdfs";
 const outputFile = path.join(folderPath, "merged.pdf");
 
 async function arrangeOnSingleLandscapePage(mergedPdf) {
