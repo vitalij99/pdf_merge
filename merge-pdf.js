@@ -2,8 +2,16 @@ import fs from "fs";
 import path from "path";
 import { PDFDocument } from "pdf-lib";
 
+const NAME_FILES_OUTPUT = {
+  singlePage: "one_merged.pdf",
+  multiplePages: "merged.pdf",
+};
+
 const folderPath = "./pdfs";
-const outputFile = path.join(folderPath, "merged.pdf");
+const isSinglePage = process.argv.includes("-on-single-page");
+const outputFile = isSinglePage
+  ? path.join(folderPath, NAME_FILES_OUTPUT.singlePage)
+  : path.join(folderPath, NAME_FILES_OUTPUT.multiplePages);
 
 async function arrangeOnSingleLandscapePage(mergedPdf) {
   const pages = mergedPdf.getPages();
@@ -64,23 +72,32 @@ async function mergePDFs() {
 
   const mergedPdf = await PDFDocument.create();
 
+  let pageCount = 0;
+
   for (const file of files) {
+    if (
+      file === NAME_FILES_OUTPUT.singlePage ||
+      file === NAME_FILES_OUTPUT.multiplePages
+    ) {
+      continue;
+    }
+
     const filePath = path.join(folderPath, file);
     const pdfBytes = fs.readFileSync(filePath);
     const pdf = await PDFDocument.load(pdfBytes);
     const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
     copiedPages.forEach((page) => mergedPdf.addPage(page));
+    pageCount += 1;
     console.log(`✅ Додано: ${file}`);
   }
 
   console.log(`📄 Всього сторінок: ${mergedPdf.getPageCount()}`);
 
-  console.log("🔄 Розміщення на одному альбомному листку...");
-
   let finalPdf;
 
-  if (process.argv.includes("-on-single-page")) {
+  if (isSinglePage) {
     finalPdf = await arrangeOnSingleLandscapePage(mergedPdf);
+    console.log("🔄 Розміщення на одному альбомному листку...");
   } else {
     finalPdf = mergedPdf;
   }
@@ -88,7 +105,7 @@ async function mergePDFs() {
   const mergedBytes = await finalPdf.save();
   fs.writeFileSync(outputFile, mergedBytes);
 
-  console.log(`🎉 Об'єднано ${files.length} файлів у "${outputFile}"`);
+  console.log(`🎉 Об'єднано ${pageCount} файлів у "${outputFile}"`);
 }
 
 mergePDFs().catch(console.error);
